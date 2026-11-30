@@ -137,7 +137,7 @@
 
   <section class="workspace" id="day-panel" aria-labelledby="day-heading" hidden>
     <h2 id="day-heading">Moxie’s day</h2>
-    <p>Today 200 papers arrived. On 152, the readers disagreed or both said Exclude, and Moxie dropped them. Both readers said Include on the other 48. Moxie sorts them twice: once with its original rule and once with your review.</p>
+    <p>Today 200 papers arrived. On 152, the readers disagreed or both said Exclude, and Moxie dropped them. Screening all 200 took 400 reader calls. Both readers said Include on 48, and Moxie sorts those 48 twice: once with its original rule and once with your review.</p>
     <div class="rule" id="rule-summary"></div>
     <fieldset id="view" class="tiles" hidden>
       <legend>Show the inbox for</legend>
@@ -425,13 +425,14 @@
     const inbox = [], dropped = [];
     papersToday.forEach(paper => {
       const rule = ruleSet[paper.same ? 0 : 1];
-      tally.calls += 2 + (rule.lookup === "none" ? 0 : 1);
+      tally.calls += rule.lookup === "none" ? 0 : 1;
       let action = rule.verdict;
       if (paper.same && rule.lookup === "methods" && paper.good) action = "send";
       if (action === "send") { const k = paper.good ? "open" : "locked"; tally[k]++; inbox.push(k); }
       else if (action === "flag") { tally.flag++; inbox.push("flag"); }
       else { const k = paper.good ? "missed" : "gone"; tally[k]++; dropped.push(k); }
     });
+    tally.calls += 400;  // two readers on each of the day's 200 papers
     tally.minutes = tally.flag * 4;
     return { tally, inbox, dropped };
   }
@@ -461,7 +462,7 @@
     ["minutes", "Researcher’s minutes checking flags"],
     ["missed", "Dropped, but met the requirement"],
     ["gone", "Dropped, did not meet it"],
-    ["calls", "Model calls Moxie made"]
+    ["calls", "Model calls Moxie made today, all 200 papers"]
   ];
 
   const moxieRules = { 0: { lookup: "none", verdict: "send" }, 1: { lookup: "none", verdict: "send" } };
