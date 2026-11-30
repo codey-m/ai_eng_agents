@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en" data-mode="course">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moxie’s paper digest</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #fff; color: #232822; font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 52rem; margin: auto; padding: clamp(1rem, 4vw, 2.5rem); }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.12; }
+  h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); margin: .2em 0 .4em; }
+  h2 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1rem; margin: 0 0 .3rem; }
+  p { margin: .6rem 0; }
+  a { color: #285044; text-underline-offset: .2em; }
+  .course { margin: 0; color: #4f564c; font-size: .9rem; }
+  :focus-visible { outline: .2rem solid #a31f34; outline-offset: .2rem; }
+  .workspace { margin-top: 1rem; padding: .85rem; background: #f1f5f9; border: 1px solid #a6b6c8; border-radius: .65rem; }
+  fieldset { border: 0; margin: .8rem 0; padding: 0; min-inline-size: 0; }
+  legend { font-weight: 700; margin-bottom: .45rem; }
+  .tiles { display: grid; gap: .45rem; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+  button { font: inherit; color: #1d2c3d; background: #fff; border: 1px solid #637c99; text-align: left;
+    min-height: 2.75rem; border-radius: .4rem; padding: .5rem .65rem; cursor: pointer; }
+  button:hover { background: #e8f0f9; }
+  button[aria-pressed="true"] { background: #dce9f8; border-color: #38577d; box-shadow: inset 0 0 0 1px #38577d; }
+  button:disabled { color: #5b6570; background: #e9edf1; border-style: dashed; cursor: not-allowed; }
+  .next { margin-top: .4rem; }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .85rem; align-items: start; }
+  @media (max-width: 40rem) { .desk { grid-template-columns: 1fr; } }
+  .crew { display: grid; gap: 0; align-content: start; }
+  .card { padding: .5rem .15rem; border-bottom: 1px solid #d3dbe4; }
+  .card p { margin: .1rem 0 0 1.85rem; font-size: .92rem; color: #3b4550; }
+  .moxie-card { padding: 0 0 .75rem; border-bottom: 0; }
+  .moxie-card p { position: relative; margin: .55rem 0 0; padding: .5rem .75rem; color: #232822;
+    background: #fff; border: 1.5px solid #d9b44a; border-radius: .9rem; }
+  .moxie-card p::before { content: ""; position: absolute; top: -.45rem; left: .85rem; width: .7rem; height: .7rem;
+    background: #fff; border-left: 1.5px solid #d9b44a; border-top: 1.5px solid #d9b44a; transform: rotate(45deg); }
+  .who { display: flex; align-items: center; gap: .45rem; font-weight: 700; }
+  .who svg { flex: none; }
+
+  .paper { background: #fff; border: 1px solid #b9c3ce; box-shadow: 0 .2rem .6rem rgba(30, 45, 60, .12);
+    padding: 1rem 1.15rem 1.2rem; border-radius: .2rem; font-family: Georgia, serif; }
+  .paper-title { font-size: 1.12rem; font-weight: 700; margin: 0 0 .6rem; line-height: 1.25; }
+  .paper section { margin-top: .7rem; }
+  .paper h4 { font: 700 .74rem/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4f564c; margin: 0 0 .25rem; }
+  .paper .text { margin: 0; font-size: .95rem; line-height: 1.6; }
+  .sentence { transition: background-color .4s; border-radius: .15rem; }
+  .sentence.landed { background: #fde9a4; box-shadow: 0 0 0 .12rem #fde9a4; }
+  .unread { display: grid; gap: .35rem; padding: .2rem 0; }
+  .unread span { display: block; height: .55rem; border-radius: .3rem; background: #dfe5eb; }
+  .unread span:nth-child(2) { width: 82%; } .unread span:nth-child(3) { width: 64%; }
+  .mark { display: inline-flex; align-items: center; gap: .1rem; margin-left: .2rem; vertical-align: middle;
+    font: 700 .72rem/1 system-ui, sans-serif; color: #232822; background: #fff; border: 1px solid #c9a227;
+    border-radius: 1rem; padding: .05rem .35rem .05rem .1rem; animation: land .45s ease-out; }
+  @keyframes land { from { transform: translateY(-1.1rem) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .outcome { margin: .75rem 0 0; }
+  .rule { background: #fff; border: 1px solid #a6b6c8; border-radius: .4rem; padding: .6rem .75rem; margin: .5rem 0; }
+  .rule p { margin: .2rem 0; }
+  .day { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: .85rem; margin-top: .75rem; }
+  @media (max-width: 40rem) { .day { grid-template-columns: 1fr; } }
+  .tray { background: #fff; border: 1px solid #a6b6c8; border-radius: .4rem; padding: .6rem; min-height: 6rem; }
+  .grid { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+  .tile { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: .25rem;
+    border: 1px solid #a6b6c8; background: #fff; animation: drop .35s ease-out both; }
+  .tile.open { background: #e2f0e7; border-color: #2f6a4f; }
+  .tile.locked { background: #f8e1e3; border-color: #a31f34; }
+  .tile.flag { background: #fdf3d1; border-color: #9a7a14; }
+  .tile.missed { background: #fff; border: 1px dashed #a31f34; }
+  .tile.gone { background: #eef1f4; border-color: #c6d0dc; }
+  @keyframes drop { from { transform: translateY(-1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .tile, .mark { animation: none; } .sentence { transition: none; } }
+  .key { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .85rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+  .key li { display: flex; align-items: center; gap: .3rem; }
+  .key .tile { width: 1.1rem; height: 1.1rem; animation: none; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0 0; font-variant-numeric: tabular-nums; background: #fff; }
+  caption { text-align: left; font-weight: 700; margin-bottom: .25rem; }
+  th, td { text-align: left; padding: .35rem .45rem; border-bottom: 1px solid #c6d0dc; }
+  thead { background: #edf2f7; }
+  td.num { text-align: right; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bee" viewBox="0 0 24 24">
+    <ellipse cx="9" cy="6.5" rx="4.2" ry="3.2" fill="#d6e6f5" stroke="#637c99" stroke-width=".8"/>
+    <ellipse cx="15" cy="6.5" rx="4.2" ry="3.2" fill="#d6e6f5" stroke="#637c99" stroke-width=".8"/>
+    <ellipse cx="12" cy="14" rx="7" ry="5.6" fill="#f2c230" stroke="#232822" stroke-width="1"/>
+    <path d="M10 8.7v10.6M14 8.7v10.6" stroke="#232822" stroke-width="1.8"/>
+    <circle cx="18.2" cy="13" r=".9" fill="#232822"/>
+  </symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M4 2h6l3 3v9H4z" fill="none" stroke="#2f6a4f" stroke-width="1.4"/><path d="M6 9l1.7 1.7L11 7" fill="none" stroke="#2f6a4f" stroke-width="1.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="7" rx="1" fill="none" stroke="#a31f34" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="#a31f34" stroke-width="1.4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 16 16"><path d="M4 14V2.5M4 3h7.5l-1.8 2.7L11.5 8.5H4" fill="none" stroke="#9a7a14" stroke-width="1.4"/></symbol>
+  <symbol id="i-missed" viewBox="0 0 16 16"><path d="M4 2h6l3 3v9H4z" fill="none" stroke="#a31f34" stroke-width="1.3" stroke-dasharray="2 1.5"/></symbol>
+  <symbol id="i-gone" viewBox="0 0 16 16"><path d="M5 5l6 6M11 5l-6 6" stroke="#8a96a3" stroke-width="1.4"/></symbol>
+</svg>
+<main>
+  <h1>Moxie’s paper digest</h1>
+  <p>Moxie runs a daily digest for a researcher who wants papers with publicly downloadable code and data. For each new paper, Moxie sends two reader bees and can send one more. Every reader is another model call, so that extra reader is the only lookup a paper gets.</p>
+  <p>Moxie’s rule so far is simple: when both readers say Include, send the paper. You review Moxie’s plan on two papers. Then Moxie runs the day, once with its own rule and once with yours.</p>
+
+  <section class="workspace" id="board" aria-labelledby="paper-heading">
+    <h2 id="paper-heading">Paper 1 of 2</h2>
+    <div class="desk">
+      <div class="crew" id="crew">
+        <div class="card moxie-card">
+          <div class="who"><svg width="30" height="30" aria-hidden="true"><use href="#bee"/></svg>Moxie</div>
+          <p id="moxie-status"></p>
+        </div>
+      </div>
+      <article class="paper" id="paper" aria-label="Paper under review"></article>
+    </div>
+
+    <fieldset id="first-call" class="tiles">
+      <legend>Moxie’s plan is to send it. Your review:</legend>
+      <button type="button" data-first="send" aria-pressed="false">Approve the plan</button>
+      <button type="button" data-first="check" aria-pressed="false">Check the readers first</button>
+    </fieldset>
+    <fieldset id="lookups" class="tiles" hidden>
+      <legend>Spend this paper’s one lookup, or keep it</legend>
+      <button type="button" data-lookup="third" aria-pressed="false">Ask a third reader</button>
+      <button type="button" data-lookup="methods" aria-pressed="false">Send a reader to methods</button>
+    </fieldset>
+    <fieldset id="verdicts" class="tiles" hidden>
+      <legend>What does Moxie do with this paper?</legend>
+      <button type="button" data-verdict="send" aria-pressed="false">Send it</button>
+      <button type="button" data-verdict="drop" aria-pressed="false">Drop it</button>
+      <button type="button" data-verdict="flag" aria-pressed="false">Send it flagged “access unconfirmed”</button>
+    </fieldset>
+    <p class="outcome" id="outcome" role="status" aria-live="polite"></p>
+    <p><button type="button" class="next" id="next-paper" hidden>Next paper</button></p>
+  </section>
+
+  <section class="workspace" id="day-panel" aria-labelledby="day-heading" hidden>
+    <h2 id="day-heading">Moxie’s day</h2>
+    <p>Today 200 papers arrived. On 152, the readers disagreed or both said Exclude, and Moxie dropped them. Both readers said Include on the other 48. Moxie sorts them twice: once with its original rule and once with your review.</p>
+    <div class="rule" id="rule-summary"></div>
+    <fieldset id="view" class="tiles" hidden>
+      <legend>Show the inbox for</legend>
+      <button type="button" data-view="yours" aria-pressed="true">Your review</button>
+      <button type="button" data-view="moxie" aria-pressed="false">Moxie’s original rule</button>
+    </fieldset>
+    <p><button type="button" id="run-day">Run Moxie’s day</button></p>
+    <div id="day-result" hidden>
+      <div class="day">
+        <div class="tray"><h3>Researcher’s inbox</h3><div class="grid" id="inbox" aria-hidden="true"></div></div>
+        <div class="tray"><h3>Dropped by Moxie</h3><div class="grid" id="dropped" aria-hidden="true"></div></div>
+      </div>
+      <ul class="key" aria-hidden="true">
+        <li><span class="tile open"><svg width="12" height="12"><use href="#i-open"/></svg></span>Opens: code and data download</li>
+        <li><span class="tile locked"><svg width="12" height="12"><use href="#i-lock"/></svg></span>Locked: data needs an application</li>
+        <li><span class="tile flag"><svg width="12" height="12"><use href="#i-flag"/></svg></span>Flagged: researcher checks it</li>
+        <li><span class="tile missed"><svg width="12" height="12"><use href="#i-missed"/></svg></span>Missed: met the requirement</li>
+        <li><span class="tile gone"><svg width="12" height="12"><use href="#i-gone"/></svg></span>Dropped: did not meet it</li>
+      </ul>
+      <table id="day-table">
+        <caption>How the 48 papers ended up</caption>
+        <thead><tr><th scope="col">Result</th><th scope="col" class="num">Moxie’s original rule</th><th scope="col" class="num">Your review</th><th scope="col" class="num" id="prev-head" hidden>Your previous review</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p><button type="button" id="restart">Review Moxie’s plan again</button></p>
+    </div>
+  </section>
+
+
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const all = sel => [...document.querySelectorAll(sel)];
+  function press(buttons, selected) {
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(button === selected)));
+  }
+
+  const papers = [
+    {
+      title: "Sparse routing for long-context retrieval",
+      sections: [
+        ["abstract", "Abstract", ["We route each query to a few memory blocks instead of all of them.", "Routing cuts memory use by 40% at the same accuracy.", "Replication materials are available."]],
+        ["methods", "Methods", ["Training code is in a public repository linked from this section.", "The evaluation data is available on application to the consortium."]],
+        ["results", "Results", ["Accuracy holds across all four benchmarks."]]
+      ],
+      readers: [["A", "abstract", 2, "Include"], ["B", "abstract", 2, "Include"]],
+      lookups: { third: ["abstract", 2, "Include"], methods: ["methods", [0, 1], "Found: code is public, data needs an application"] },
+      status: "Readers A and B both say Include. My plan: send it.",
+      traced: "Here is where each Include came from. What do the two Includes tell you now?"
+    },
+    {
+      title: "Three retrievers for court-filing search",
+      sections: [
+        ["abstract", "Abstract", ["We compare three retrievers on court-filing search.", "The best one halves search time.", "Replication materials are available."]],
+        ["methods", "Methods", ["The released code and data download from the linked repository without registration."]],
+        ["data", "Data availability", ["Code and data are deposited in a public archive with open download."]],
+        ["results", "Results", ["Search time falls on every court tested."]]
+      ],
+      readers: [["A", "data", 0, "Include"], ["B", "methods", 0, "Include"]],
+      lookups: { third: ["abstract", 2, "Include"], methods: ["methods", 0, "Include"] },
+      status: "Two Includes again. My plan: send it.",
+      traced: "Two Includes again. Where did they come from this time?"
+    }
+  ];
+
+  const feedback = [
+    {
+      none: {
+        send: "Both Includes rest on one sentence with no download link. You kept the lookup, and whether the data is public is still open.",
+        drop: "Nothing you have seen rules the paper out. The abstract says materials are available, so dropping it claims more than you know.",
+        flag: "The flag is honest about what you know. It also hands the check to the researcher when you still had a lookup that could have settled it."
+      },
+      third: {
+        send: "Three Includes, one sentence. Reader C read the same abstract, so it agreed for the same reason the first two did. Agreement adds evidence only when the readers could have been wrong in different ways.",
+        drop: "Reader C added another Include from the same abstract sentence. Nothing you have seen rules the paper out.",
+        flag: "The flag is honest, but the lookup bought a third copy of the same evidence. Whether the data is public is still open."
+      },
+      methods: {
+        send: "The code is public, but the data needs an application. The researcher asked for public downloads of both, so this paper fails the requirement.",
+        drop: "The code is public, but the data needs an application. The researcher asked for public downloads of both, so dropping it matches what Reader C found.",
+        flag: "The methods section settled it: the data needs an application. Flagging it sends the researcher a paper you know fails the requirement."
+      }
+    },
+    {
+      none: {
+        send: "Reader A found public code and data in the data statement. Reader B found the same in the methods. Each could have caught a problem the other missed, so their agreement is two pieces of evidence.",
+        drop: "Two readers found public code and data stated in two different sections. Dropping it loses a paper the researcher asked for.",
+        flag: "Two readers found public access stated in two separate sections. The flag hands the researcher a question the paper already answers."
+      },
+      third: {
+        send: "Reader C read the abstract, which only says materials are available. The data statement and methods had already answered the question, so the lookup cost a call and added little.",
+        drop: "Reader C’s abstract sentence adds little, and the data statement and methods both state public code and data. Dropping it loses a paper the researcher asked for.",
+        flag: "The data statement and methods both state public code and data. Reader C’s abstract sentence adds little, and the flag hands the researcher a settled question."
+      },
+      methods: {
+        send: "Reader C landed on the sentence Reader B had already read. The paper meets the requirement, and the lookup repeated evidence you had.",
+        drop: "Reader C confirmed what Reader B had already read in the methods. Two sections state public code and data, so dropping it loses a paper the researcher asked for.",
+        flag: "Reader C repeated Reader B’s sentence, and two sections already state public code and data. The flag hands the researcher a settled question."
+      }
+    }
+  ];
+
+  const firstButtons = all("[data-first]");
+  const lookupButtons = all("[data-lookup]");
+  const verdictButtons = all("[data-verdict]");
+  const verdictWords = { send: "send it", drop: "drop it", flag: "send it flagged" };
+  const lookupWords = { none: "keep the lookup", third: "ask a third reader", methods: "send a reader to methods" };
+  let index, firstCall, spent, rules, previous;
+
+  function readerCard(name, report) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<div class="who"><svg width="22" height="22" aria-hidden="true"><use href="#bee"/></svg>Reader ${name}</div><p>${report}</p>`;
+    return card;
+  }
+
+  function landed() {
+    const paper = papers[index];
+    const list = firstCall ? paper.readers.slice() : [];
+    if (spent) list.push(["C", ...paper.lookups[spent]]);
+    return list;
+  }
+
+  function render() {
+    const paper = papers[index];
+    const visits = landed();
+    const box = byId("paper");
+    box.replaceChildren();
+    const title = document.createElement("p");
+    title.className = "paper-title";
+    title.textContent = paper.title;
+    box.append(title);
+    paper.sections.forEach(([key, heading, sentences]) => {
+      const section = document.createElement("section");
+      const h = document.createElement("h4");
+      h.textContent = heading;
+      section.append(h);
+      const here = visits.filter(([, where]) => where === key);
+      if (!here.length) {
+        const bars = document.createElement("div");
+        bars.className = "unread";
+        bars.innerHTML = '<span></span><span></span><span></span>';
+        bars.setAttribute("role", "img");
+        bars.setAttribute("aria-label", "Not yet read");
+        section.append(bars);
+      } else {
+        const text = document.createElement("p");
+        text.className = "text";
+        sentences.forEach((sentence, i) => {
+          const span = document.createElement("span");
+          span.className = "sentence";
+          span.textContent = sentence;
+          const readers = here.filter(([, , at]) => [].concat(at).includes(i));
+          text.append(span);
+          if (readers.length) {
+            span.classList.add("landed");
+            readers.filter(([, , at]) => Math.max(...[].concat(at)) === i).forEach(([name]) => {
+              const mark = document.createElement("span");
+              mark.className = "mark";
+              mark.setAttribute("role", "img");
+              mark.setAttribute("aria-label", `Reader ${name} read this`);
+              mark.innerHTML = `<svg width="16" height="16" aria-hidden="true"><use href="#bee"/></svg>${name}`;
+              text.append(mark);
+            });
+          }
+          text.append(" ");
+        });
+        section.append(text);
+      }
+      box.append(section);
+    });
+
+    const crew = byId("crew");
+    [...crew.querySelectorAll(".card:not(.moxie-card)")].forEach(card => card.remove());
+    paper.readers.forEach(([name, , , report]) => crew.append(readerCard(name, report)));
+    if (spent) crew.append(readerCard("C", paper.lookups[spent][2]));
+
+    lookupButtons.forEach(button => {
+      button.disabled = Boolean(spent) && button.dataset.lookup !== spent;
+      button.setAttribute("aria-pressed", String(button.dataset.lookup === spent));
+    });
+  }
+
+  function loadPaper(i) {
+    index = i;
+    firstCall = undefined;
+    spent = undefined;
+    byId("paper-heading").textContent = `Paper ${i + 1} of 2`;
+    byId("moxie-status").textContent = papers[i].status;
+    press(firstButtons);
+    firstButtons.forEach(button => { button.disabled = false; });
+    press(verdictButtons);
+    byId("first-call").hidden = false;
+    byId("lookups").hidden = byId("verdicts").hidden = true;
+    byId("next-paper").hidden = true;
+    byId("outcome").textContent = "";
+    render();
+  }
+
+  firstButtons.forEach(button => button.addEventListener("click", () => {
+    if (firstCall) return;
+    firstCall = button.dataset.first;
+    press(firstButtons, button);
+    firstButtons.forEach(other => { other.disabled = other !== button; });
+    byId("lookups").hidden = byId("verdicts").hidden = false;
+    render();
+    byId("moxie-status").textContent = firstCall === "send"
+      ? "Plan approved. Before it goes out, here is what my readers used."
+      : "Both readers say Include. My plan is still to send it.";
+    byId("outcome").textContent = papers[index].traced;
+  }));
+
+  lookupButtons.forEach(button => button.addEventListener("click", () => {
+    if (spent) return;
+    spent = button.dataset.lookup;
+    press(verdictButtons);
+    byId("next-paper").hidden = true;
+    render();
+    const where = papers[index].lookups[spent][0];
+    byId("moxie-status").textContent = spent === "third"
+      ? "Three Includes now. My plan: send it."
+      : index === 0 ? "Reader C says the data needs an application. My plan was to send it." : "Reader C says Include too. My plan: send it.";
+    byId("outcome").textContent = `Reader C read the ${where === "abstract" ? "abstract" : "methods"} and reports: ${papers[index].lookups[spent][2]}. Choose what Moxie does.`;
+  }));
+
+  verdictButtons.forEach(button => button.addEventListener("click", () => {
+    press(verdictButtons, button);
+    const verdict = button.dataset.verdict;
+    let note = "";
+    note = firstCall === "send"
+      ? (spent ? "You approved Moxie’s plan, then spent the lookup after tracing. " : "You approved Moxie’s plan and kept the lookup. ")
+      : (spent ? "You checked the readers and spent the lookup. " : "You checked the readers, then kept the lookup. ");
+    const kept = verdict === "send" && (spent || "none") === "none";
+    byId("moxie-status").textContent = kept
+      ? "Plan kept. I’ll treat papers like this one the same way."
+      : `Rule updated. For papers like this one, I’ll ${describe({ lookup: spent || "none", verdict }, index === 0)}.`;
+    byId("outcome").textContent = note + feedback[index][spent || "none"][verdict];
+    rules = rules || {};
+    rules[index] = { lookup: spent || "none", verdict };
+    const next = byId("next-paper");
+    next.hidden = false;
+    next.textContent = index === 0 ? "Next paper" : "Set these as Moxie’s rules";
+  }));
+
+  byId("next-paper").addEventListener("click", () => {
+    if (index === 0) {
+      loadPaper(1);
+      byId("lookups").querySelector("button").focus();
+    } else {
+      showRules();
+    }
+  });
+
+  function describe(rule, sameSentence) {
+    const after = rule.lookup === "methods" && sameSentence
+      ? `send the papers that turn out public, and ${{ send: "send", drop: "drop", flag: "flag" }[rule.verdict]} the rest`
+      : verdictWords[rule.verdict];
+    return `${lookupWords[rule.lookup]}, then ${after}`;
+  }
+
+  function showRules() {
+    byId("board").hidden = true;
+    byId("day-panel").hidden = false;
+    byId("day-result").hidden = true;
+    byId("rule-summary").innerHTML =
+      `<p><strong>Moxie’s original rule:</strong> send any paper with two Includes.</p>` +
+      `<p><strong>Your review, readers on the same sentence:</strong> ${describe(rules[0], true)}.</p>` +
+      `<p><strong>Your review, readers on different sections:</strong> ${describe(rules[1], false)}.</p>`;
+    byId("run-day").hidden = false;
+    byId("run-day").focus();
+  }
+
+  function runDay(ruleSet) {
+    const papersToday = [];
+    [[true, 12, 18], [false, 17, 1]].forEach(([same, good, bad]) => {
+      for (let i = 0; i < good + bad; i++) papersToday.push({ same, good: i < good });
+    });
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = papersToday.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [papersToday[i], papersToday[j]] = [papersToday[j], papersToday[i]];
+    }
+    const tally = { open: 0, locked: 0, flag: 0, missed: 0, gone: 0, calls: 0 };
+    const inbox = [], dropped = [];
+    papersToday.forEach(paper => {
+      const rule = ruleSet[paper.same ? 0 : 1];
+      tally.calls += 2 + (rule.lookup === "none" ? 0 : 1);
+      let action = rule.verdict;
+      if (paper.same && rule.lookup === "methods" && paper.good) action = "send";
+      if (action === "send") { const k = paper.good ? "open" : "locked"; tally[k]++; inbox.push(k); }
+      else if (action === "flag") { tally.flag++; inbox.push("flag"); }
+      else { const k = paper.good ? "missed" : "gone"; tally[k]++; dropped.push(k); }
+    });
+    tally.minutes = tally.flag * 4;
+    return { tally, inbox, dropped };
+  }
+
+  const icons = { open: "i-open", locked: "i-lock", flag: "i-flag", missed: "i-missed", gone: "i-gone" };
+  function fill(id, kinds) {
+    if (!kinds.length) {
+      const empty = document.createElement("p");
+      empty.className = "cited";
+      empty.textContent = "Nothing here.";
+      byId(id).replaceChildren(empty);
+      return;
+    }
+    byId(id).replaceChildren(...kinds.map((kind, i) => {
+      const tile = document.createElement("span");
+      tile.className = `tile ${kind}`;
+      tile.style.animationDelay = `${i * 35}ms`;
+      tile.innerHTML = `<svg width="14" height="14"><use href="#${icons[kind]}"/></svg>`;
+      return tile;
+    }));
+  }
+
+  const rows = [
+    ["open", "In the inbox, code and data download"],
+    ["locked", "In the inbox, data needs an application"],
+    ["flag", "In the inbox, flagged for the researcher"],
+    ["minutes", "Researcher’s minutes checking flags"],
+    ["missed", "Dropped, but met the requirement"],
+    ["gone", "Dropped, did not meet it"],
+    ["calls", "Model calls Moxie made"]
+  ];
+
+  const moxieRules = { 0: { lookup: "none", verdict: "send" }, 1: { lookup: "none", verdict: "send" } };
+  const viewButtons = all("[data-view]");
+  let runs;
+  function showView(which) {
+    press(viewButtons, viewButtons.find(button => button.dataset.view === which));
+    fill("inbox", runs[which].inbox);
+    fill("dropped", runs[which].dropped);
+  }
+  viewButtons.forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+
+  byId("run-day").addEventListener("click", () => {
+    runs = { moxie: runDay(moxieRules), yours: runDay(rules) };
+    showView("yours");
+    byId("view").hidden = false;
+    byId("prev-head").hidden = !previous;
+    byId("day-table").querySelector("tbody").replaceChildren(...rows.map(([key, label]) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<th scope="row">${label}</th><td class="num">${runs.moxie.tally[key]}</td><td class="num">${runs.yours.tally[key]}</td>` + (previous ? `<td class="num">${previous[key]}</td>` : "");
+      return tr;
+    }));
+    byId("day-result").hidden = false;
+    byId("run-day").hidden = true;
+    byId("day-panel").dataset.tally = JSON.stringify(runs.yours.tally);
+  });
+
+  byId("restart").addEventListener("click", () => {
+    previous = JSON.parse(byId("day-panel").dataset.tally);
+    rules = undefined;
+    byId("day-panel").hidden = true;
+    byId("view").hidden = true;
+    byId("board").hidden = false;
+    loadPaper(0);
+    firstButtons[0].focus();
+  });
+
+  loadPaper(0);
+</script>
+</body>
+</html>
